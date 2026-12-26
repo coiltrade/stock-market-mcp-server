@@ -107,13 +107,13 @@ Ask in plain words. Your app picks the tool.
 
 ## Tools
 
-All tools are read-only except the storefront cart tools, which change only this session's cart. The live list is
-always at [tools.json](https://coil.trade/.well-known/mcp/tools.json).
+Every tool is read-only. The live list is always at
+[tools.json](https://coil.trade/.well-known/mcp/tools.json).
 
 ### Free, no key
 
-These serve a sample of the board's morning read: the session's first publish, fixed for the day, with the three
-highest-scored names per book.
+These serve a sample of the board, refreshed about hourly in market hours: the three highest-scored names per book,
+headline fields.
 
 | Tool | What it answers |
 |---|---|
@@ -141,31 +141,28 @@ highest-scored names per book.
 
 ### Coil Live
 
-Each free read above has a `_live` twin (for example `get_market_regime_live`) that returns the live board. These are
+Most free reads above have a `_live` twin (for example `get_market_regime_live`) that returns the live board. These are
 live only:
 
 | Tool | What it returns |
 |---|---|
 | `get_full_board` | The complete live board in one payload: every scored name, sector lanes, both buy-list lanes, regime and crypto books. |
 | `get_engine_feed` | Each name's structural stop and target, risk-reward, conviction and entry lane. |
-| `get_live_rules` | The versioned rulebook: exits first, how a stop is placed, sizing on the stop, fail-closed rules. |
+| `get_live_rules` | The versioned rulebook a subscriber's agent can trade against. |
 | `get_board_asof` | The scores Coil published on a past date, sha256-committed before outcomes were known. |
+
+With a Coil Mirror plan, `get_mirror_feed` returns what Coil's own trading engine bought and sold, after the fill, with
+the fill price. No sizes, stops or targets.
 
 In a Claude app, sign in with your Coil Live key when a live tool asks. In other apps, send it as an
 `X-License-Key` header. Then call `get_live_setup`.
-
-### Storefront
-
-`search_products`, `get_product_details`, `get_cart`, `add_to_cart`, `update_cart_item`, `remove_from_cart`,
-`checkout_handoff`, `search_policies`, `get_fulfillment_options`, `save_memory`, `recall_memories`. They build a cart
-for this session and hand a person a checkout link. They move no money.
 
 ## Free versus paid
 
 | | Free | Coil Live |
 |---|---|---|
 | Price | $0, no key, no card | $49/mo or $419/yr, 7-day free trial |
-| Data | A sample of the morning read: the session's first publish, fixed for the day | The live board, re-scored about every 5 minutes in US market hours and through the evening and overnight session |
+| Data | A sample of the board, refreshed about hourly in market hours | The live board, re-scored about every 5 minutes in US market hours and through the evening and overnight session |
 | Lists | The three highest-scored names per book, headline fields | Full lists, exact scores, each name's stop, target and conviction, and the rulebook |
 
 Plans and terms: [coil.trade/pricing](https://coil.trade/pricing).
@@ -177,9 +174,10 @@ The same reads are plain JSON over HTTPS. See [coil.trade/developers](https://co
 
 - **No key:** 9 endpoints, among them today's board sample (`/api/board/free`), the change hash (`/api/board/state`),
   the public record and the study index.
-- **Free key:** 25 calls a day across 7 priced reads, from an email address, no card.
+- **Free key:** 25 calls a day across 8 priced reads, from an email address, no card.
 - **Pay per call with x402:** from $0.001 a read in USDC, no account and no key.
-- **Coil Live licence:** opens every per-call read without a per-call charge, plus the engine feed and rulebook.
+- **Coil Live licence:** opens the live board reads without a per-call charge, plus the engine feed and rulebook. The
+  archive, board-history, study and Mirror reads stay pay per call.
 
 Runnable examples against the free endpoints are in [`examples/`](examples/).
 
